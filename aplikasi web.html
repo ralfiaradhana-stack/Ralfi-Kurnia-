@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>FocusFor Study</title>
+
+<style>
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: white;
+}
+
+.light {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: black;
+}
+
+body {
+  font-family: Arial;
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+  margin: 0;
+}
+
+header {
+  padding: 20px;
+  background: var(--card);
+  font-size: 22px;
+}
+
+.container {
+  padding: 20px;
+}
+
+.card {
+  background: var(--card);
+  margin: 15px auto;
+  padding: 15px;
+  width: 320px;
+  border-radius: 12px;
+}
+
+button {
+  padding: 8px 15px;
+  margin: 5px;
+  border: none;
+  border-radius: 8px;
+  background: #22c55e;
+  color: white;
+  cursor: pointer;
+}
+
+input {
+  padding: 8px;
+  border-radius: 6px;
+  border: none;
+}
+
+li {
+  background: #334155;
+  margin: 5px;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+     FocusFor Study - Ralfi Kurnia Aradhana
+<br>
+<button onclick="toggleMode()">🌙 Toggle Mode</button>
+</header>
+
+<div class="container">
+
+<!-- TIMER -->
+<div class="card">
+<h3>⏱️ Timer</h3>
+<h1 id="timer">25:00</h1>
+<button onclick="startTimer()">Start</button>
+<button onclick="pauseTimer()">Pause</button>
+<button onclick="resetTimer()">Reset</button>
+</div>
+
+<!-- TODO -->
+<div class="card">
+<h3>📝 To-Do</h3>
+<input id="taskInput" placeholder="Tambah tugas">
+<button onclick="addTask()">Tambah</button>
+<ul id="taskList"></ul>
+</div>
+
+<!-- STATS -->
+<div class="card">
+<h3>📊 Statistik</h3>
+<p>XP: <span id="xp">0</span></p>
+<p>Level: <span id="level">1</span></p>
+<p>Streak: <span id="streak">0</span> hari 🔥</p>
+</div>
+
+<!-- TARGET -->
+<div class="card">
+<h3>🎯 Target Harian</h3>
+<input id="targetInput" placeholder="Contoh: 3 sesi fokus">
+<button onclick="setTarget()">Set</button>
+<p id="targetDisplay"></p>
+</div>
+
+</div>
+
+<script>
+let time = 1500;
+let interval;
+let xp = localStorage.getItem("xp") || 0;
+let streak = localStorage.getItem("streak") || 0;
+
+document.getElementById("xp").innerText = xp;
+document.getElementById("streak").innerText = streak;
+
+function updateLevel() {
+  let level = Math.floor(xp / 50) + 1;
+  document.getElementById("level").innerText = level;
+}
+updateLevel();
+
+function startTimer() {
+  clearInterval(interval);
+  interval = setInterval(() => {
+    if (time <= 0) {
+      clearInterval(interval);
+      xp = parseInt(xp) + 10;
+      streak++;
+      saveData();
+      alert("Selesai! +10 XP 🔥");
+      time = 1500;
+    } else {
+      time--;
+      let m = Math.floor(time / 60);
+      let s = time % 60;
+      document.getElementById("timer").innerText =
+        `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+  }, 1000);
+}
+
+function pauseTimer() {
+  clearInterval(interval);
+}
+
+function resetTimer() {
+  clearInterval(interval);
+  time = 1500;
+  document.getElementById("timer").innerText = "25:00";
+}
+
+function addTask() {
+  let input = document.getElementById("taskInput");
+  let task = input.value;
+  if (!task) return;
+
+  let li = document.createElement("li");
+  li.innerText = task;
+
+  li.onclick = () => {
+    li.style.textDecoration = "line-through";
+    xp = parseInt(xp) + 5;
+    saveData();
+  };
+
+  li.ondblclick = () => li.remove();
+
+  document.getElementById("taskList").appendChild(li);
+  input.value = "";
+  saveTasks();
+}
+
+function saveTasks() {
+  let tasks = [];
+  document.querySelectorAll("li").forEach(li => {
+    tasks.push(li.innerText);
+  });
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function loadTasks() {
+  let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+  tasks.forEach(t => {
+    let li = document.createElement("li");
+    li.innerText = t;
+    document.getElementById("taskList").appendChild(li);
+  });
+}
+
+function saveData() {
+  localStorage.setItem("xp", xp);
+  localStorage.setItem("streak", streak);
+  document.getElementById("xp").innerText = xp;
+  document.getElementById("streak").innerText = streak;
+  updateLevel();
+}
+
+function toggleMode() {
+  document.body.classList.toggle("light");
+}
+
+function setTarget() {
+  let t = document.getElementById("targetInput").value;
+  localStorage.setItem("target", t);
+  document.getElementById("targetDisplay").innerText = t;
+}
+
+function loadTarget() {
+  document.getElementById("targetDisplay").innerText =
+    localStorage.getItem("target") || "";
+}
+
+loadTasks();
+loadTarget();
+</script>
+
+</body>
+</html>
